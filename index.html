@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn to recite</title>
+<meta name="claude:search" content="A Qur'an recitation course for someone who knows the letters but not the rules. It has lessons on makharij with a tappable map of the mouth, tajweed rules one at a time, a quiz after each lesson, and a recite page that listens to a recording and points out words and letters to fix. Deep blue and rose, large text, built for a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Recite">
+<meta name="theme-color" content="#1f3a93">
+</head>
+<body>
+<header><a class="brand" href="#home">Learn to recite</a>
+<nav aria-label="Main"><a href="#home">Home</a><a href="#mouth">Makharij</a><a href="#lessons">Lessons</a><a href="#recite">Recite</a><a href="#account">Account</a></nav></header>
+<main id="view" tabindex="-1"><p class="band">Opening the lessons…</p></main>
+<footer class="band">
+<p>Qur'an text: King Fahd Complex, Hafs, via quran.ws, checked against the Tanzil text. Lettering: Amiri Quran, SIL Open Font License. Recitation: Sheikh Mahmoud Khalil Al-Husary. Word timings: Collin Fair, CC BY 4.0. Rule marking: tajweed.quranpedia.net, CC BY 4.0. Listening: Tilawa, MIT, with text from <a href="https://tanzil.net">tanzil.net</a>.</p>
+<p>Recordings are checked on this device and are not sent anywhere. Progress is locked with the password and kept in this browser only.</p>
+</footer>
+<p id="toast" role="alert" hidden></p><p id="nosave" role="alert" hidden>Progress can't be saved in this browser. Turn off private browsing, or save a copy from Account.</p>
+<script src="accounts.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
