@@ -302,11 +302,20 @@ ${back.length ? `<ol class="steps">${back.map(stepRow).join("")}</ol><br>` : ""}
   show();
 }
 
+// ---- updates. Raise VERSION here, in version.txt and in index.html's ?v= whenever the site changes, so an iPad never mixes old and new files.
+const VERSION = "2";
+// A Home Screen app can stay open for days: when she comes back to the home page, load the newer site if there is one.
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden) return;
+  const v = await fetch("version.txt", { cache: "no-store" }).then(r => r.ok ? r.text() : "").catch(() => "");
+  if (v.trim() && v.trim() !== VERSION && !jobs.size && ["", "#home"].includes(location.hash)) location.reload();
+});
+
 // ---- the checker, in a worker
 let worker, jobs = new Map(), job = 0, onLoad = null, ready = false;
 function engine() {
   if (worker) return worker;
-  worker = new Worker("engine/worker.js");
+  worker = new Worker("engine/worker.js?v=" + VERSION);
   worker.onmessage = ({ data: d }) => {
     if (d.type === "load") onLoad?.(d.f);
     if (d.type === "ready") ready = true;

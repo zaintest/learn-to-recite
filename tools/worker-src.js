@@ -3,9 +3,15 @@ import * as ort from "onnxruntime-web/all";
 import { loadWebModel, createTilawa } from "./node_modules/@tilawa/core/dist/web.js";
 import { holding, tierKey, verifierKey } from "./node_modules/@tilawa/core/dist/tilawa.js";
 import { MODEL_REGISTRY } from "./node_modules/@tilawa/core/dist/index.js";
+import { ctcNll, confusionClass, loadReferenceIndex } from "./node_modules/@tilawa/core/dist/engine/index.js";
+import { PosteriorFrames } from "./node_modules/@tilawa/core/dist/engine/ctc.js";
+import { alignWordsCtc40ms } from "./node_modules/@tilawa/core/dist/engine/v6-word-align.js";
+import { createV6StreamListener } from "./node_modules/@tilawa/core/dist/runtime/v6-listener.js";
+import { mergeV6Chunks } from "./node_modules/@tilawa/core/dist/runtime/v6-session.js";
+import { letterChecker, SURE, MAYBE } from "./letters.js";
 const base = new URL("./", self.location.href);
 const SIZE = { "model.bin": 25730001, "verifier.bin": 13692713, "runtime.wasm": 14239897, "reference.json": 2274422 };
-let got = 0, ready;
+let got = 0, ready, index, letters;
 const total = Object.values(SIZE).reduce((a, b) => a + b);
 // Kept in the browser's cache so the big download happens once.
 const CACHE = "recite-engine-1";
@@ -32,7 +38,10 @@ async function boot() {
   const model = await loadWebModel({ storage: hold });
   hold = null;
   m = v = w = ort.env.wasm.wasmBinary = null;
-  return createTilawa({ model, reference: JSON.parse(new TextDecoder().decode(await file("reference.json"))), telemetry: false });
+  const reference = JSON.parse(new TextDecoder().decode(await file("reference.json")));
+  index = loadReferenceIndex(reference);
+  letters = letterChecker({ engine: { PosteriorFrames, ctcNll, alignWordsCtc40ms, createV6StreamListener, mergeV6Chunks, confusionClass }, model, index });
+  return createTilawa({ model, reference, telemetry: false });
 }
 const load = () => (ready ??= boot().catch((e) => { ready = null; throw e; }));
 self.onmessage = async ({ data }) => {
@@ -59,7 +68,17 @@ self.onmessage = async ({ data }) => {
       }
     }
     if (inside) pos = past ? { surah: S, ayah: Z, word: 999 } : inside;
-    postMessage({ type: "result", id: data.id, mistakes, unsure: [...unsure.values()], last: pos });
+    // Second listen, letter by letter, to the words that were read. Its verdict replaces the first pass's unsure notes on
+    // letters. If it fails, the first pass still stands.
+    let doubts = [...unsure.values()];
+    if (inside) try {
+      const name = (l) => `${l.surah}:${l.ayah}:${l.word}`, isWord = /word|skipped/, wrong = new Set(mistakes.filter((e) => isWord.test(e.errorClass)).map((e) => name(e.location)));
+      const wis = index.words.flatMap((w, i) => (w.surah === S && w.ayah >= A && w.ayah <= Z && key(w) <= key(pos) && !wrong.has(name(w)) ? [i] : []));
+      const found = (await letters(pcm, wis)).map((l) => { const { surah, ayah, word } = index.words[l.wi]; return { ...l, location: { surah, ayah, word } }; });
+      doubts = doubts.filter((e) => !/^consonant_/.test(e.errorClass));
+      for (const l of found) if (l.score > SURE) mistakes.unshift(l); else if (l.score > MAYBE) doubts.push(l);
+    } catch (e) { console.warn("letter check failed", e); }
+    postMessage({ type: "result", id: data.id, mistakes, unsure: doubts, last: pos });
     s.dispose();
   } catch (e) { postMessage({ type: "error", id: data.id, message: String(e?.message ?? e) }); }
 };
