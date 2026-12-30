@@ -51,8 +51,8 @@ const RULES = {
   meemhide: "Hide the meem", meemjoin: "Join the meems", meemclear: "Clear meem", sun: "Silent laam", heavy: "Heavy letter, always full", allahheavy: "Heavy laam in Allah", allahlight: "Light laam in Allah"
 };
 const LESSONS = [
-  { id: "throat", part: 1, t: "Letters from the throat", places: ["deep", "mid", "top"], say: [1, 5],
-    p: ["Every letter has one place it is made. That place is its makhraj. The plural is makharij. When the place is wrong, the letter becomes a different letter, and the word can change.", "Six letters come from the throat. Put two fingers on your throat and say each one with a sukoon after hamzah: اَهْ، اَعْ، اَحْ، اَغْ، اَخْ. Feel the place climb."],
+  { id: "throat", part: 1, t: "Huruf al-Halq", places: ["deep", "mid", "top"], say: [1, 5],
+    p: ["Every letter has one place it is made. That place is its makhraj. The plural is makharij. When the place is wrong, the letter becomes a different letter, and the word can change.", "Six letters come from the throat. They are called huruf al-halq. Put two fingers on your throat and say each one with a sukoon after hamzah: اَهْ، اَعْ، اَحْ، اَغْ، اَخْ. Feel the place climb."],
     q: [["Someone says ع and it sounds just like ء. What should they change?", ["Squeeze the middle of the throat", "Raise the tongue tip", "Round the lips"], "Hamzah is at the bottom of the throat. Ayn is made higher, in the middle."]] },
   { id: "back", part: 1, t: "Back and middle of the tongue", places: ["qaf", "kaf", "middle"], say: [113, 1],
     p: ["Now the tongue does the work. Start at the very back and move forward.", "ق and ك are neighbours. Qaaf is deeper and heavy. Kaaf is a little further forward and light."],
