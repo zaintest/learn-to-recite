@@ -303,7 +303,7 @@ ${back.length ? `<ol class="steps">${back.map(stepRow).join("")}</ol><br>` : ""}
 }
 
 // ---- updates. Raise VERSION here, in version.txt and in index.html's ?v= whenever the site changes, so an iPad never mixes old and new files.
-const VERSION = "2";
+const VERSION = "3";
 // A Home Screen app can stay open for days: when she comes back to the home page, load the newer site if there is one.
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden) return;
@@ -323,6 +323,8 @@ function engine() {
     if (d.type === "progress") { ready = true; j?.progress(d.f); }
     if (d.type === "result") { jobs.delete(d.id); j?.ok(d); }
     if (d.type === "error") { if (j) { jobs.delete(d.id); j.no(new Error(d.message)); } }
+    // Memory builds up over several recordings, so each check gets a fresh worker. The next one starts loading when she presses record.
+    if ((d.type === "result" || d.type === "error") && !jobs.size) { worker.terminate(); worker = null; }
   };
   worker.onerror = e => { for (const j of jobs.values()) j.no(new Error(e.message || "worker failed")); jobs.clear(); worker = null; };
   worker.postMessage({ type: "warm" });
@@ -393,7 +395,7 @@ function recite(sn, an, zn) {
     const mine = ++tries;
     $$(".w").forEach(w => w.classList.remove("bad", "maybe", "unread"));
     if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = URL.createObjectURL(blob);
-    $("#out").innerHTML = ""; $("#live").innerHTML = `<p id="what">${ready ? "Listening to your recitation" : "Getting ready. The first time downloads about 56 MB, so use Wi-Fi and keep this page open"}</p><progress id="bar" max="1" value="0"></progress>`;
+    $("#out").innerHTML = ""; $("#live").innerHTML = `<p id="what">${ready ? "Listening to your recitation" : "Getting ready. The first time downloads about 81 MB, so use Wi-Fi and keep this page open"}</p><progress id="bar" max="1" value="0"></progress>`;
     const bar = f => { if (mine === tries && $("#bar")) $("#bar").value = f; };
     onLoad = bar;
     let pcm, r;

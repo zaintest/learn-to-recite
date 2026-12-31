@@ -110,6 +110,7 @@ const ADVICE = {
   madd_natural: ["rule", "The stretch sounded too short", "Hold it for two full counts.", "madd"],
   tafkheem: ["rule", "Heavy or light sounded the wrong way round", "For a heavy letter raise the back of the tongue. For a light one keep it down.", "heavy"],
   ghunna: ["rule", "The hum was not heard, or was too short", "Hold the noon or meem in the nose for two counts.", "ghunnah"],
+  ikhfa: ["rule", "The noon was read clearly", "Here the noon is hidden: don't touch the gum with the tongue, and hum for two counts.", "noon2"],
   qalqalah: ["rule", "The bounce was not heard", "Release the letter with a small echo and add no vowel.", "qalqalah"],
   consonant_h_ha: ["letter", "ه and ح may be mixed up", "ه is soft breath from low in the throat. ح is squeezed in the middle.", "throat"],
   consonant_ain_hamza: ["letter", "ع and ء may be mixed up", "ء is a sharp catch. ع is squeezed in the middle of the throat with the voice flowing.", "throat"],

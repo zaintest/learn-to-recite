@@ -5,7 +5,7 @@ export const LOOKALIKE = { "ص": "س", "س": "ص", "ض": "دظ", "د": "ض", "ط
 // Nats by which the lookalike must win. Set on spliced Al-Husary recordings; see README.md for the scores.
 export const SURE = 2, MAYBE = -1;
 export function letterChecker({ engine, model, index }) {
-  const { PosteriorFrames, ctcNll, alignWordsCtc40ms, createV6StreamListener, mergeV6Chunks, confusionClass } = engine;
+  const { PosteriorFrames, ctcNll, alignWordsCtc40ms, backfillPrefixWordsCtc, createV6StreamListener, mergeV6Chunks, confusionClass } = engine;
   const M = model.manifest, V = M.vocabSize, id = new Map([...M.tokens].map((c, i) => [c, i + 1]));
   const forms = (wi) => { const w = index.words[wi], b = index.phonemes.slice(w.start, w.end); return [...new Set([b, ...(index.wordForms?.[wi] ?? []), ...(index.waqfForms?.[wi] ?? []), index.waslForms?.[wi], ...[index.isolatedWordForms?.[wi]].flat()].filter(Boolean))]; };
   async function sound(cmvn, from, to) {
@@ -18,14 +18,16 @@ export function letterChecker({ engine, model, index }) {
     const lp = r.verifier_phonemes.data, T = Number(r.lengths_20ms?.data?.[0] ?? r.verifier_phonemes.dims[1]);
     return (s) => ctcNll((t) => lp.subarray(t * V, (t + 1) * V), [...s].map((x) => id.get(x)), 0, T);
   }
-  // pcm: 16 kHz. wis: word indices she was meant to read and did read, in order. Returns [{ wi, expected, heard, score }].
-  return async function check(pcm, wis) {
+  // pcm: 16 kHz. wis: word indices she was meant to read and did read, in order. Returns { found: [{ wi, nth, expected, heard, score }], spans: [{ wi, start10, end10 }] }.
+  return async function check(pcm, wis, from) {
     const listener = createV6StreamListener(M, model.backend, { topK: V }), chunks = [];
     for (let i = 0; i < pcm.length; i += 4800) chunks.push(...(await listener.pushAudio(pcm.subarray(i, i + 4800), 16000)));
     chunks.push(...(await listener.end()));
     const { posteriors } = mergeV6Chunks(chunks, M.inventory).evidence;
-    if (!posteriors) return [];
+    if (!posteriors) return { found: [], spans: [] };
     const pf = new PosteriorFrames(V); pf.append(posteriors);
+    // The words before the first one she was tracked on: keep as many as the sound supports.
+    if (wis[0] > from) wis = backfillPrefixWordsCtc(pf, index, wis, pf.startFrame, pf.endFrame, { maxBackfill: 10, minWi: from, tokenToId: id });
     const spans = alignWordsCtc40ms(pf, index, wis, pf.startFrame, pf.endFrame, { shift10ms: -8, tokenToId: id }) ?? [], out = [];
     for (const { wi, start10, end10 } of spans) {
       const nll = await sound(listener.cmvn, start10, end10); if (!nll) continue;
@@ -41,9 +43,9 @@ export function letterChecker({ engine, model, index }) {
           let e = j + 1; while (f[e] === c) e++;
           const v = nll(f.slice(0, j) + z.repeat(e - j) + f.slice(e)); if (v < best) { best = v; heard = z; }
         }
-        if (heard) out.push({ wi, at: i, expected: c, heard, score: base - best, errorClass: confusionClass(c, heard) ?? "consonant_other" });
+        if (heard) out.push({ wi, nth, expected: c, heard, score: base - best, errorClass: confusionClass(c, heard) ?? "consonant_other" });
       }
     }
-    return out;
+    return { found: out, spans };
   };
 }
